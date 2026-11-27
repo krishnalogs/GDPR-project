@@ -108,6 +108,20 @@ To compare against the rule-based pass without using Ollama:
 python -m src.main "C:\Users\YourName\Documents\contract.pdf" --no-rag
 ```
 
+## Try the sample contracts
+
+The `samples` folder contains two fictional examples: one with several GDPR
+topics addressed and one with obvious gaps. They are for testing only, not for
+use as real agreements.
+
+```powershell
+python -m src.main samples\sample_complete_dpa.pdf --no-rag
+python -m src.main samples\sample_incomplete_dpa.pdf --no-rag
+```
+
+For the full local-model analysis, first build the GDPR index and make sure
+Ollama is running, then omit `--no-rag`.
+
 ## 5. Run the tests
 
 Run the tests from the project folder:
