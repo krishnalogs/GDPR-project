@@ -1,0 +1,13 @@
+{
+  "samples": [
+    {
+      "contract_file": "REPLACE_WITH_A_RELATIVE_OR_ABSOLUTE_PDF_PATH",
+      "expected_results": {
+        "REPLACE_WITH_CHECKLIST_ID": "present|partial|missing"
+      },
+      "expected_articles": {
+        "REPLACE_WITH_CHECKLIST_ID": "art28"
+      }
+    }
+  ]
+}

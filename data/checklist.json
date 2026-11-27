@@ -1,0 +1,68 @@
+[
+  {
+    "id": "art28-subject-duration",
+    "short_title": "Subject matter and duration",
+    "description": "Specify the subject matter and duration of the processing.",
+    "related_article": "art28"
+  },
+  {
+    "id": "art28-documented-instructions",
+    "short_title": "Documented instructions",
+    "description": "Require processing only on documented controller instructions, including transfer instructions.",
+    "related_article": "art28"
+  },
+  {
+    "id": "art28-confidentiality",
+    "short_title": "Personnel confidentiality",
+    "description": "Ensure authorized personnel are bound by confidentiality obligations.",
+    "related_article": "art28"
+  },
+  {
+    "id": "art28-security",
+    "short_title": "Security measures",
+    "description": "Require appropriate technical and organizational security measures under Article 32.",
+    "related_article": "art32"
+  },
+  {
+    "id": "art28-subprocessors",
+    "short_title": "Sub-processor conditions",
+    "description": "Set conditions for engaging sub-processors and flow down equivalent data protection obligations.",
+    "related_article": "art28"
+  },
+  {
+    "id": "art28-data-subject-rights",
+    "short_title": "Data subject rights assistance",
+    "description": "Require assistance with responding to data subject rights requests.",
+    "related_article": "art28"
+  },
+  {
+    "id": "art28-security-breach-dpia-assistance",
+    "short_title": "Security, breach, and DPIA assistance",
+    "description": "Require assistance with security obligations, personal data breach notifications, and data protection impact assessments.",
+    "related_article": "art28"
+  },
+  {
+    "id": "art28-delete-return",
+    "short_title": "Deletion or return",
+    "description": "Require deletion or return of personal data after the services end, subject to legal retention duties.",
+    "related_article": "art28"
+  },
+  {
+    "id": "art28-audit-information",
+    "short_title": "Audit and information rights",
+    "description": "Require compliance information and allow audits or inspections by the controller.",
+    "related_article": "art28"
+  },
+  {
+    "id": "art33-breach-notification",
+    "short_title": "Breach notification",
+    "description": "Require the processor to notify the controller of a personal data breach without undue delay.",
+    "related_article": "art33"
+  },
+  {
+    "id": "art44-49-international-transfers",
+    "short_title": "International transfers",
+    "description": "Require international transfers to meet the safeguards and conditions in Articles 44 to 49.",
+    "related_article": "art44-49"
+  }
+]

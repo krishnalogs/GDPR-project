@@ -1,0 +1,11 @@
+flowchart TD
+    A[Contract PDF] --> B[PDF parser]
+    B --> C[Clause splitter]
+    C --> D[Rule-based GDPR relevance filter]
+    D -->|Relevant clauses| E[Retriever]
+    F[GDPR article text files] --> G[Vector index builder]
+    G --> E
+    E -->|Top-k extracts and citations| H[Local LLM: Ollama]
+    H --> I[Verdicts with source citations]
+    I --> J[JSON and Markdown report]
+    D -->|--no-rag rules-only mode| J

@@ -1,0 +1,12 @@
+.env
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.egg-info/
+data/index_vectors.npy
+data/index_chunks.json
+data/reports/
+temp/
+logs/
