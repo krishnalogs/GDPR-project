@@ -1,34 +1,51 @@
-# GDPR-project
+# GDPR Contract Checker
 
-This project checks a contract PDF against a local copy of selected GDPR
-articles. It first picks out clauses that look relevant to data protection,
-then asks a local Ollama model to compare those clauses with passages found in
-the GDPR text. It also checks the contract against a short checklist and
-creates JSON and Markdown reports.
+This project helps review a text-based contract PDF for common GDPR data
+processing terms. It runs locally on Windows and uses Ollama for its language
+model and embeddings.
 
-Everything used for the RAG analysis runs on your computer. The project does
-not send contracts to a hosted AI service. The report is a starting point for
-review, not legal advice.
+## What this project does and why
 
-## What the main terms mean
+Reading a long processor agreement to find privacy terms takes time. This
+checker helps by:
 
-- **Clause:** one numbered section or paragraph in a contract.
-- **Rule filter:** a quick keyword check that selects clauses about personal
-  data, processors, security, transfers, and related topics.
-- **RAG:** the program finds relevant GDPR paragraphs first, then gives those
-  paragraphs and a contract clause to the local language model.
-- **Index:** saved embeddings that let the program search the GDPR text.
+1. Extracting text from a contract PDF and splitting it into clauses.
+2. Using a rule-based filter to select clauses that mention data protection.
+3. Searching the local GDPR article index for relevant passages.
+4. Asking a local language model to assess selected clauses against those
+   passages.
+5. Comparing the contract with a checklist and writing JSON and Markdown
+   reports.
 
-## What you need
+The report points out clauses and possible checklist gaps for a person to
+review. It is not legal advice and does not determine legal compliance.
 
-- Windows 10 or 11
-- Python 3.10 or later
-- [Ollama for Windows](https://ollama.com/download)
-- A text-based PDF contract (scanned image-only PDFs need OCR first)
+## Where it can be used
 
-## 1. Set up Python
+- Initial review of controller-processor agreements and data processing
+  addenda.
+- Procurement or vendor reviews where a processor handles personal data.
+- Privacy and security teams looking for clauses about security, breaches,
+  subprocessors, audits, deletion, or international transfers.
+- Training and prototyping with fictional contracts.
 
-Open PowerShell in this project folder and run:
+Do not treat an automated result as a substitute for review by a qualified
+privacy or legal professional. The included sample contracts are fictional and
+must not be used for real services or personal data.
+
+## Prerequisites
+
+- Windows 10 or 11.
+- Python 3.10 or later and pip.
+- [Ollama for Windows](https://ollama.com/download).
+- A text-based PDF contract. Image-only scanned PDFs need OCR before use.
+
+The GDPR article text is in `data\gdpr`. The checker also needs its local
+vector index, which you build in the setup steps below.
+
+## Install
+
+Open PowerShell in the project folder:
 
 ```powershell
 python -m venv .venv
@@ -36,121 +53,105 @@ python -m venv .venv
 python -m pip install -e ".[dev]"
 ```
 
-The `pyproject.toml` file lists the project dependencies. The `dev` extra adds
-pytest for running the tests. If you only need to run the checker, install
-without the development extra:
+The `dev` extra installs pytest for running the tests. To install only the
+packages needed to run the checker, use `python -m pip install -e .` instead.
 
-```powershell
-python -m pip install -e .
-```
-
-If PowerShell says script execution is disabled, use this command for the
-current terminal, then activate the environment again:
+If PowerShell blocks environment activation, allow it for the current terminal
+and activate again:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\.venv\Scripts\Activate.ps1
 ```
 
-## 2. Set up Ollama
+## Prepare Ollama and the GDPR index
 
-Install Ollama, then download the two local models:
+Download the default models:
 
 ```powershell
 ollama pull nomic-embed-text
 ollama pull llama3.2:3b
 ```
 
-Ollama usually starts in the background on Windows. If it is not running, open
-a second PowerShell window and run:
+Ollama usually runs in the background after installation. If it is not
+running, start it in a second PowerShell window:
 
 ```powershell
 ollama serve
 ```
 
-The project uses `http://localhost:11434`, `nomic-embed-text`,
-`llama3.2:3b`, and a search size of 4 by default. To change these settings,
-copy `.env.example` to `.env` once, then edit `.env`:
-
-```powershell
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-```
-
-## 3. Build the GDPR search index
-
-The `data\gdpr` folder contains the article text used by the checker. Each
-article is a plain-text file, with a blank line between paragraphs. Rebuild the
-index whenever you change those files:
+Build the searchable index from the article text:
 
 ```powershell
 python -m src.kb.build_index
 ```
 
-The vector index is saved locally in `data\index_vectors.npy` and
-`data\index_chunks.json`. These generated files are excluded from Git.
+Run this again if you add or edit article files in `data\gdpr`. Model names,
+the Ollama address, and the number of retrieved passages can be changed in
+`.env`; defaults are `llama3.2:3b`, `nomic-embed-text`,
+`http://localhost:11434`, and `4`.
 
-## 4. Check a contract
+## Run the checker
 
-Replace the example path with the path to your PDF:
+The basic command is:
 
 ```powershell
-python -m src.main "C:\Users\YourName\Documents\contract.pdf"
+python -m src.main "C:\path\to\your-contract.pdf"
 ```
 
-The program prints its progress and saves two reports in `data\reports`:
-
-- `contract_report.json` — structured findings for other tools to read.
-- `contract_report.md` — a readable summary of findings and checklist gaps.
-
-To compare against the rule-based pass without using Ollama:
+For a first run, try the included fictional example:
 
 ```powershell
-python -m src.main "C:\Users\YourName\Documents\contract.pdf" --no-rag
+python -m src.main samples\sample_incomplete_dpa.pdf
 ```
 
-## Try the sample contracts
+The full analysis needs Ollama running and the GDPR index built. The checker
+prints progress and saves a JSON report and a Markdown report under
+`data\reports`.
 
-The `samples` folder contains two fictional examples: one with several GDPR
-topics addressed and one with obvious gaps. They are for testing only, not for
-use as real agreements.
+To run without Ollama, use the rule-based filter and simple checklist matching:
 
 ```powershell
-python -m src.main samples\sample_complete_dpa.pdf --no-rag
 python -m src.main samples\sample_incomplete_dpa.pdf --no-rag
 ```
 
-For the full local-model analysis, first build the GDPR index and make sure
-Ollama is running, then omit `--no-rag`.
+`--no-rag` does not retrieve GDPR passages or ask the language model to assess
+clauses. Its checklist results are keyword-based and should be treated as a
+quick baseline, not a compliance conclusion.
 
-## 5. Run the tests
+The `samples` folder also contains a fictional example with more checklist
+topics covered: `samples\sample_complete_dpa.pdf`. Both samples have editable
+`.txt` versions.
 
-Run the tests from the project folder:
+## Run the tests
+
+From the project folder, run:
 
 ```powershell
-python -m pytest
+python -m pytest -q
 ```
 
-The tests replace Ollama calls with test responses. They do not need Ollama to
-be running.
+The tests mock Ollama calls, so Ollama does not need to be running for the test
+suite.
 
 ## Optional: evaluate labelled contracts
 
-Edit `data\eval\labels.json` with paths to your own contract PDFs, the expected
-status for each checklist item (`present`, `partial`, or `missing`), and the
-expected GDPR article. Then build the index and run:
+Replace the placeholders in `data\eval\labels.json` with paths to your own
+contract PDFs, the expected status for each checklist item (`present`,
+`partial`, or `missing`), and the expected article. Build the index first, then
+run:
 
 ```powershell
 python -m src.evaluation.evaluate
 ```
 
-The evaluation compares rules-only, local LLM without retrieval, and RAG. It
-prints accuracy, precision, recall, and retrieval hit rate.
+The evaluator compares rule-only, local LLM without retrieval, and RAG modes.
+It prints accuracy, precision, recall, and retrieval hit rate.
 
 ## Common problems
 
-- **“Ollama is not running” or connection refused:** start Ollama and try again.
-- **Model not found:** run `ollama pull nomic-embed-text` and
-  `ollama pull llama3.2:3b`.
-- **Index missing:** run `python -m src.kb.build_index`.
-- **No text in the PDF:** use a text-based PDF or run OCR on the scanned
-  document before checking it.
+- **Ollama connection refused:** start Ollama with `ollama serve`.
+- **Model not found:** pull the configured model with `ollama pull <model-name>`.
+- **Index not found:** run `python -m src.kb.build_index`.
+- **No text extracted from a PDF:** check that it contains selectable text or
+  run OCR on the scanned pages first.
