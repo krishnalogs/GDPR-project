@@ -33,7 +33,14 @@ def test_run_pipeline_checks_only_rule_filtered_clauses(monkeypatch, tmp_path):
     monkeypatch.setattr(
         pipeline,
         "_load_checklist",
-        lambda: [{"id": "instructions", "short_title": "Instructions", "description": "Documented instructions"}],
+        lambda: [
+            {
+                "id": "instructions",
+                "short_title": "Instructions",
+                "description": "Documented instructions",
+                "related_article": "art28",
+            }
+        ],
     )
     monkeypatch.setattr(
         pipeline,
@@ -69,7 +76,14 @@ def test_run_pipeline_rules_only_does_not_call_ollama(monkeypatch, tmp_path):
     monkeypatch.setattr(
         pipeline,
         "_load_checklist",
-        lambda: [{"id": "instructions", "short_title": "Instructions", "description": "Documented instructions"}],
+        lambda: [
+            {
+                "id": "instructions",
+                "short_title": "Instructions",
+                "description": "Documented instructions",
+                "related_article": "art28",
+            }
+        ],
     )
     monkeypatch.setattr(
         pipeline,
@@ -84,7 +98,15 @@ def test_run_pipeline_rules_only_does_not_call_ollama(monkeypatch, tmp_path):
     )
 
     assert report["models"] == {"embedding": "not used", "llm": "not used"}
-    assert report["findings"][0]["verdict"] == "partial"
+    assert report["findings"][0]["verdict"] == "not_assessed"
+    assert "not a finding of non-compliance" in report["findings"][0]["reason"]
+    assert "suggested_fix" not in report["findings"][0]
+    markdown = (tmp_path / "reports" / "contract_report.md").read_text(
+        encoding="utf-8"
+    )
+    assert "**Verdict:** not_assessed" in markdown
+    assert "Article 28" in markdown
+    assert "Suggested fix" not in markdown
 
 
 def test_main_parses_cli_arguments(monkeypatch, tmp_path):

@@ -29,16 +29,30 @@ def _markdown(report: Dict[str, object]) -> str:
         "",
         "## Missing or partial checklist requirements",
         "",
-        "| Requirement | Status | Evidence |",
-        "| --- | --- | --- |",
+        "| Requirement | Status | Why flagged | GDPR rule to check | Evidence |",
+        "| --- | --- | --- | --- | --- |",
     ]
     for item in report["missing_requirements"]:
         if item.get("status") != "present":
             title = str(item.get("short_title", item.get("requirement_id", ""))).replace("|", "\\|")
+            reason = str(item.get("reason", "")).replace("|", "\\|").replace("\n", " ")
+            article = str(item.get("related_article", ""))
+            if article.startswith("art"):
+                article_number = article[3:]
+                article = (
+                    f"Articles {article_number}"
+                    if "-" in article_number
+                    else f"Article {article_number}"
+                )
+            rule = str(item.get("gdpr_requirement", "")).replace("|", "\\|").replace("\n", " ")
+            if article:
+                rule = f"**{article}:** {rule}"
             evidence = str(item.get("evidence") or "—").replace("|", "\\|").replace("\n", " ")
-            lines.append(f"| {title} | {item.get('status', 'unknown')} | {evidence} |")
+            lines.append(
+                f"| {title} | {item.get('status', 'unknown')} | {reason} | {rule} | {evidence} |"
+            )
     if not any(item.get("status") != "present" for item in report["missing_requirements"]):
-        lines.append("| None | All listed requirements are marked present | — |")
+        lines.append("| None | All listed requirements are marked present | — | — | — |")
 
     lines.extend(["", "## Clause findings", ""])
     if not report["findings"]:
@@ -49,9 +63,20 @@ def _markdown(report: Dict[str, object]) -> str:
                 f"### Finding {index}: {finding.get('clause_id', 'Clause')}",
                 "",
                 f"- **Verdict:** {finding.get('verdict', 'unknown')}",
+                f"- **Why this clause was flagged:** {finding.get('reason', '')}",
+                f"- **GDPR requirement:** {finding.get('gdpr_requirement', '')}",
                 f"- **Cited GDPR source:** {finding.get('article_cited') or 'None'}",
-                f"- **Reason:** {finding.get('reason', '')}",
-                f"- **Suggested fix:** {finding.get('suggested_fix', '')}",
+            ]
+        )
+        related_articles = finding.get("related_articles", [])
+        if related_articles:
+            lines.append(
+                f"- **Related GDPR articles:** {', '.join(related_articles)}"
+            )
+        if finding.get("suggested_fix"):
+            lines.append(f"- **Suggested fix:** {finding['suggested_fix']}")
+        lines.extend(
+            [
                 "- **Contract clause text:**",
                 f"  > {str(finding.get('clause_text', '')).replace(chr(10), chr(10) + '  > ')}",
                 "- **Retrieved GDPR text:**",
@@ -64,6 +89,8 @@ def _markdown(report: Dict[str, object]) -> str:
                 lines.append(
                     f"  - `{source.get('source')}` (score {source.get('score', 0):.4f}): {text}"
                 )
+        elif finding.get("related_articles"):
+            lines.append("  - Not retrieved in rules-only mode; see the checklist summaries above.")
         else:
             lines.append("  - Not retrieved (rules-only mode).")
         lines.append("")

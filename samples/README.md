@@ -1,26 +1,53 @@
-# Sample contract documents
+# Sample contracts
 
-These are fictional, original examples created for trying the checker. They
-are not real agreements, are not legal advice, and must not be used to process
-real personal data.
+These fictional documents let you try the checker without using a real
+contract. The more complete example covers several checklist topics; the
+incomplete example leaves gaps so you can see how they appear in the report.
+The `.txt` files are editable copies of the two main examples.
 
-- `sample_complete_dpa.pdf` and `.txt` contain example processor terms covering
-  several GDPR checklist topics.
-- `sample_incomplete_dpa.pdf` and `.txt` intentionally leave gaps, so you can
-  compare the reports.
+The other PDFs are variations of a base agreement. Each one leaves out or
+weakens a different topic:
 
-Run either PDF from the repository root:
+- `dpa01_base__compliant.pdf`
+- `dpa01_base__missing_audit_rights.pdf`
+- `dpa01_base__missing_documented_instructions.pdf`
+- `dpa01_base__missing_subject_matter.pdf`
+- `dpa01_base__mixed_missing_confidentiality_weak_documented_instructions.pdf`
+- `dpa01_base__weak_assistance_obligations.pdf`
+- `dpa01_base__weak_international_transfers.pdf`
+- `dpa01_base__weak_security_measures.pdf`
+
+## What you need
+
+Install the project first by following the setup steps in the main
+`README.md`. For full RAG reports, Ollama must be running, the configured
+models must be downloaded, and the GDPR index must be built. Rules-only runs
+use `--no-rag` and do not require Ollama or the index.
+
+## Run a sample
+
+From the project root, run a full analysis:
 
 ```powershell
 python -m src.main samples\sample_complete_dpa.pdf
 python -m src.main samples\sample_incomplete_dpa.pdf
 ```
 
-For a quick run without Ollama:
+To try a particular variation, substitute its filename, for example:
+
+```powershell
+python -m src.main samples\dpa01_base__missing_audit_rights.pdf
+```
+
+For a quick rules-only comparison:
 
 ```powershell
 python -m src.main samples\sample_incomplete_dpa.pdf --no-rag
 ```
 
-The full RAG run needs Ollama running, its configured models downloaded, and
-the GDPR index built with `python -m src.kb.build_index`.
+Reports are written to `data\reports`. Rules-only findings are labelled
+`not_assessed`; use a full RAG run to see explanations based on retrieved GDPR
+passages.
+
+All samples are examples for testing and learning, not legal templates or
+advice. Do not use them with real personal data.

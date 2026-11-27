@@ -16,6 +16,7 @@ def test_report_writes_json_and_markdown_with_missing_requirements(tmp_path):
                     {"source": "art32-p1", "score": 0.8, "text": "Use security measures."}
                 ],
                 "reason": "Security is only partly covered.",
+                "gdpr_requirement": "Article 32 requires appropriate security measures.",
                 "suggested_fix": "Add detail.",
             }
         ],
@@ -24,6 +25,9 @@ def test_report_writes_json_and_markdown_with_missing_requirements(tmp_path):
                 "requirement_id": "art28-audit",
                 "short_title": "Audit rights",
                 "status": "missing",
+                "reason": "No audit or inspection right was identified.",
+                "related_article": "art28",
+                "gdpr_requirement": "Allow compliance audits or inspections.",
                 "evidence": None,
             }
         ],
@@ -37,4 +41,8 @@ def test_report_writes_json_and_markdown_with_missing_requirements(tmp_path):
     assert saved["findings"][0]["clause_text"] == "The processor shall protect data."
     assert saved["models"]["llm"] == "llama3.2:3b"
     assert "Audit rights" in markdown
+    assert "Why flagged" in markdown
+    assert "No audit or inspection right was identified." in markdown
+    assert "Article 28" in markdown
+    assert "Article 32 requires appropriate security measures." in markdown
     assert "art32-p1" in markdown

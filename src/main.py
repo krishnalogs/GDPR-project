@@ -6,7 +6,12 @@ from typing import Dict, List
 
 from src.analysis.missing_clauses import analyze_missing_clauses
 from src.analysis.rag_check import check_clause
-from src.analysis.rule_checks import filter_gdpr_clauses, requirement_status
+from src.analysis.rule_checks import (
+    articles_for_terms,
+    filter_gdpr_clauses,
+    matched_gdpr_terms,
+    requirement_status,
+)
 from src.config import CHECKLIST_PATH, EMBED_MODEL, LLM_MODEL, REPORTS_DIR
 from src.clause_splitter import split_into_clauses
 from src.parser import extract_pdf_text
@@ -15,6 +20,14 @@ from src.report import build_report, write_report
 
 def _load_checklist() -> List[Dict[str, str]]:
     return json.loads(CHECKLIST_PATH.read_text(encoding="utf-8"))
+
+
+def _article_labels(article_ids: List[str]) -> List[str]:
+    labels = []
+    for article_id in article_ids:
+        number = article_id.removeprefix("art")
+        labels.append(f"Articles {number}" if "-" in number else f"Article {number}")
+    return labels
 
 
 def run_pipeline(contract_path: Path, no_rag: bool = False, output_dir: Path = REPORTS_DIR):
@@ -30,11 +43,21 @@ def run_pipeline(contract_path: Path, no_rag: bool = False, output_dir: Path = R
             f"{' (rules only)' if no_rag else ''}..."
         )
         if no_rag:
+            matched_terms = matched_gdpr_terms(clause["text"])
+            related_articles = _article_labels(articles_for_terms(matched_terms))
             analysis = {
-                "verdict": "partial",
+                "verdict": "not_assessed",
                 "article_cited": None,
-                "reason": "Selected by the GDPR keyword filter; no LLM analysis was run.",
-                "suggested_fix": "Review this clause against the applicable GDPR requirement.",
+                "reason": (
+                    "The rule filter selected this clause because it contains "
+                    f"GDPR-related wording ({', '.join(matched_terms)}). This is a "
+                    "relevance signal, not a finding of non-compliance."
+                ),
+                "gdpr_requirement": (
+                    "Rules-only mode does not assess a clause against the legal text. "
+                    "See the checklist below for the related requirement summaries."
+                ),
+                "related_articles": related_articles,
                 "retrieved_sources": [],
             }
         else:
